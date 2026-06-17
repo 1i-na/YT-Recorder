@@ -2,10 +2,10 @@
     background: red;
     color: white;
     border: none;
-    border-radius: 4px;
-    font-size: 12px;
+    border-radius: 25px;
+    font-size: 15px;
     padding: 6px 10px;
-    margin-right: 8px;
+    margin: 5px;
     cursor: pointer;
 }
 
