@@ -1,5 +1,5 @@
 {
-    "manifest_version": 1,
+    "manifest_version": 2,
     "name": "YT Recorder",
     "version": "1.0",
     "description": "Record YouTube videos and save them to your device.",

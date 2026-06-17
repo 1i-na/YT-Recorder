@@ -2,27 +2,39 @@ let recorder = null;
 let chunks = [];
 let isRecording = false;
 
-//get YT video and controls
+//get YT video
 function getVideo() {
     const video = document.querySelector("video");
-    const controls = document.querySelector(".ytp-right-controls");
 
     //inject record button
-    if(video && controls) {
-        injectButton(video, controls);
+    if(video) {
+        injectButton(video);
     }
 }
 
-//inject record button into YT controls
-function injectButton(video, controls) { 
+//inject record button under YT video
+function injectButton(video) { 
     //avoid multiple buttons
     if(document.getElementById("yt-record-btn")) return;
+
+    //get the container with the Like/Share/Save/etc. buttons under a YT video
+    const menu = document.querySelector("#top-level-buttons-computed");
+    if (!menu) return;
 
     const btn = document.createElement("button");
     btn.id = "yt-record-btn";
     btn.textContent = "Record";
+    btn.style.marginLeft = "8px";
+    btn.style.padding = "6px 12px";
+    btn.style.background = "red";
+    btn.style.color = "white";
+    btn.style.border = "none";
+    btn.style.borderRadius = "18px";
+    btn.style.cursor = "pointer";
 
     btn.onclick = () => {
+        console.log("Button clicked");
+
         if (!isRecording) {
             tryDirectRecording(video, btn);
         } else {
@@ -30,12 +42,14 @@ function injectButton(video, controls) {
         }
     };
 
-    controls.prepend(btn);
+    menu.appendChild(btn);
 }
 
 //try to record directly from video element
 function tryDirectRecording(video, btn) {
     try {
+        console.log("Starting recording...");
+
         //get audio and video streams
         const audioContext = new AudioContext();
         const videoStream = video.captureStream();
@@ -54,12 +68,16 @@ function tryDirectRecording(video, btn) {
         chunks = [];
 
         recorder.ondataavailable = e => {
+            console.log("Data chuck: ", e.data.size);
             if (e.data.size > 0) chunks.push(e.data);
         };
 
         recorder.onstop = () => {
+            console.log("Recording stopped. Chunks: ", chunks.length);
+
             //use tab recording if direct recording fails
             if (chunks.length === 0) {
+                console.log("No data. Falling back.");
                 fallbackToTabRecording();
                 return;
             }
