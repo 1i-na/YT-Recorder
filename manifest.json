@@ -1,0 +1,21 @@
+{
+    "manifest_version": 1,
+    "name": "YT Recorder",
+    "version": "1.0",
+    "description": "Record YouTube videos and save them to your device.",
+    "permissions": [
+        "activeTab",
+        "tabs",
+        "downloads"
+    ],
+    "content_scripts": [
+        {
+            "matches": ["*://www.youtube.com/*"],
+            "js": ["content.js"],
+            "css": ["styles.css"]
+        }
+    ],
+    "background": {
+        "scripts": ["background.js"]
+    }
+}
