@@ -1,0 +1,14 @@
+#yt-record-btn {
+    background: red;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 12px;
+    padding: 6px 10px;
+    margin-right: 8px;
+    cursor: pointer;
+}
+
+#yt-record-btn.recording {
+    background: black;
+}
