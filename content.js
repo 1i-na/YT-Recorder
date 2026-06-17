@@ -21,17 +21,25 @@ function injectButton(video) {
     const menu = document.querySelector("#top-level-buttons-computed");
     if (!menu) return;
 
+    //create button with svg icon
     const btn = document.createElement("button");
     btn.id = "yt-record-btn";
-    btn.textContent = "Record";
-    btn.style.marginLeft = "8px";
-    btn.style.padding = "6px 12px";
-    btn.style.background = "red";
-    btn.style.color = "white";
-    btn.style.border = "none";
-    btn.style.borderRadius = "18px";
-    btn.style.cursor = "pointer";
+    
+    const wrapper = document.createElement("span");
+    wrapper.style.display = "flex";
+    wrapper.style.alignItems = "center";
+    wrapper.style.gap = "6px";
 
+    const label = document.createElement("span");
+    label.textContent = "Record";
+
+    const icon = createRecordIcon("white");
+
+    wrapper.appendChild(icon);
+    wrapper.appendChild(label);
+    btn.appendChild(wrapper);
+
+    //record video when button is clicked
     btn.onclick = () => {
         console.log("Button clicked");
 
@@ -94,8 +102,7 @@ function tryDirectRecording(video, btn) {
         //start recording
         recorder.start();
         isRecording = true;
-        btn.textContent = "Stop";
-        btn.classList.add("recording");
+        setRecordingState(btn, true);
     } catch (err) {
         console.error("Direct recording failed, falling back to tab recording: ", err);
         fallbackToTabRecording();
@@ -107,8 +114,7 @@ function stopRecording(btn) {
     if (recorder && isRecording) {
         recorder.stop();
         isRecording = false;
-        btn.textContent = "Record";
-        btn.classList.remove("recording");
+        setRecordingState(btn, false);
     }
 }
 
@@ -120,8 +126,44 @@ function fallbackToTabRecording() {
     });
 }
 
+//modify svg icons based on recording state
+function setRecordingState(btn, isRecording) {
+    const svg = btn.querySelector("svg circle");
+    const text = btn.querySelector("span span");
+
+    if (!svg || !text) return;
+
+    if (isRecording) {
+        svg.setAttribute("fill", "black");
+        text.textContent = "Stop";
+    } else {
+        svg.setAttribute("fill", "white");
+        text.textContent = "Record";
+    }
+}
+
 //YT dynamic page fix
 const observer = new MutationObserver(getVideo);
 observer.observe(document.body, { childList: true, subtree: true });
 
 getVideo();
+
+//recording icon
+function createRecordIcon(color = "white") {
+    const svgNS = "https://www.w3.org/2000/svg";
+
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("width", "12");
+    svg.setAttribute("height", "12");
+    svg.setAttribute("viewBox", "0 0 24 24");
+
+    const circle = document.createElementNS(svgNS, "circle");
+    circle.setAttribute("cx", "12");
+    circle.setAttribute("cy", "12");
+    circle.setAttribute("r", "8");
+    circle.setAttribute("fill", color);
+
+    svg.appendChild(circle);
+
+    return svg;
+}
