@@ -79,7 +79,7 @@ function tryDirectRecording(video, btn) {
         btn.textContent = "Stop";
         btn.classList.add("recording");
     } catch (err) {
-        console.error("Direct recording failed, falling back to tab recording:", err);
+        console.error("Direct recording failed, falling back to tab recording: ", err);
         fallbackToTabRecording();
     }
 }
