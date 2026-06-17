@@ -21,30 +21,17 @@ function injectButton(video) {
     const menu = document.querySelector("#top-level-buttons-computed");
     if (!menu) return;
 
-    //create button with svg icon
+    //create button
     const btn = document.createElement("button");
     btn.id = "yt-record-btn";
-    
-    const wrapper = document.createElement("span");
-    wrapper.style.display = "flex";
-    wrapper.style.alignItems = "center";
-    wrapper.style.gap = "6px";
+    btn.textContent = "Record";
 
-    const label = document.createElement("span");
-    label.textContent = "Record";
-
-    const icon = createRecordIcon("white");
-
-    wrapper.appendChild(icon);
-    wrapper.appendChild(label);
-    btn.appendChild(wrapper);
-
-    //record video when button is clicked
+    //start recording on button clicked
     btn.onclick = () => {
         console.log("Button clicked");
 
         if (!isRecording) {
-            tryDirectRecording(video, btn);
+            startRecording(video, btn);
         } else {
             stopRecording(btn);
         }
@@ -54,7 +41,7 @@ function injectButton(video) {
 }
 
 //try to record directly from video element
-function tryDirectRecording(video, btn) {
+function startRecording(video, btn) {
     try {
         console.log("Starting recording...");
 
@@ -102,7 +89,8 @@ function tryDirectRecording(video, btn) {
         //start recording
         recorder.start();
         isRecording = true;
-        setRecordingState(btn, true);
+        btn.textContent = "Stop";
+        btn.classList.add("recording");
     } catch (err) {
         console.error("Direct recording failed, falling back to tab recording: ", err);
         fallbackToTabRecording();
@@ -114,7 +102,8 @@ function stopRecording(btn) {
     if (recorder && isRecording) {
         recorder.stop();
         isRecording = false;
-        setRecordingState(btn, false);
+        btn.textContent = "Record";
+        btn.classList.remove("recording");
     }
 }
 
@@ -126,44 +115,8 @@ function fallbackToTabRecording() {
     });
 }
 
-//modify svg icons based on recording state
-function setRecordingState(btn, isRecording) {
-    const svg = btn.querySelector("svg circle");
-    const text = btn.querySelector("span span");
-
-    if (!svg || !text) return;
-
-    if (isRecording) {
-        svg.setAttribute("fill", "black");
-        text.textContent = "Stop";
-    } else {
-        svg.setAttribute("fill", "white");
-        text.textContent = "Record";
-    }
-}
-
 //YT dynamic page fix
 const observer = new MutationObserver(getVideo);
 observer.observe(document.body, { childList: true, subtree: true });
 
 getVideo();
-
-//recording icon
-function createRecordIcon(color = "white") {
-    const svgNS = "https://www.w3.org/2000/svg";
-
-    const svg = document.createElementNS(svgNS, "svg");
-    svg.setAttribute("width", "12");
-    svg.setAttribute("height", "12");
-    svg.setAttribute("viewBox", "0 0 24 24");
-
-    const circle = document.createElementNS(svgNS, "circle");
-    circle.setAttribute("cx", "12");
-    circle.setAttribute("cy", "12");
-    circle.setAttribute("r", "8");
-    circle.setAttribute("fill", color);
-
-    svg.appendChild(circle);
-
-    return svg;
-}
