@@ -2,6 +2,8 @@ let recorder = null;
 let chunks = [];
 let isRecording = false;
 
+console.log("YT Recorder content script loaded");
+
 //get YT video
 function getVideo() {
     const video = document.querySelector("video");
